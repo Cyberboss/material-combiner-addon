@@ -224,6 +224,7 @@ def get_structure(scn: Scene, data: SMCObData, mats_uv: MatsUV) -> Structure:
                 "img_or_color": None,
                 "size": (),
                 "uv_size": (),
+                "alpha": None,
                 "metallic": None,
                 "roughness": None,
                 "specular": None,
@@ -459,6 +460,7 @@ def get_atlas(  # noqa: PLR0912
     albedo_atlas = Image.new("RGBA", atlas_size)
 
     texture_types = [
+        "alpha",
         "metallic",
         "roughness",
         "specular",
@@ -955,16 +957,24 @@ def _configure_material_multi(  # noqa: PLR0915
 
     # Configure albedo texture
     if "albedo" in textures:
-        node_albedo = node_tree.nodes.new(type="ShaderNodeTexImage")
-        node_albedo.image = textures["albedo"].image
-        node_albedo.label = "Albedo Atlas"
-        node_albedo.location = x_offset, y_offset
+        node_diffuse = node_tree.nodes.new(type="ShaderNodeTexImage")
+        node_diffuse.image = textures["albedo"].image
+        node_diffuse.label = "Diffuse Atlas"
+        node_diffuse.location = x_offset, y_offset
 
         node_tree.links.new(
-            node_albedo.outputs["Color"], node_bsdf.inputs["Base Color"]
+            node_diffuse.outputs["Color"], node_bsdf.inputs["Base Color"]
         )
+
+    if "alpha" in textures:
+        node_alpha = node_tree.nodes.new(type="ShaderNodeTexImage")
+        node_alpha.image = textures["alpha"].image
+        node_alpha.label = "Alpha Atlas"
+        node_alpha.location = x_offset, y_offset - y_spacing * 3
+        node_alpha.image.colorspace_settings.name = "Non-Color"
+
         node_tree.links.new(
-            node_albedo.outputs["Alpha"], node_bsdf.inputs["Alpha"]
+            node_alpha.outputs["Color"], node_bsdf.inputs["Alpha"]
         )
 
     # Configure metallic texture if exists
@@ -996,7 +1006,7 @@ def _configure_material_multi(  # noqa: PLR0915
         node_specular = node_tree.nodes.new(type="ShaderNodeTexImage")
         node_specular.image = textures["specular"].image
         node_specular.label = "Specular Atlas"
-        node_specular.location = x_offset, y_offset - y_spacing * 3
+        node_specular.location = x_offset, y_offset - y_spacing * 4
         node_specular.image.colorspace_settings.name = "Non-Color"
 
         node_tree.links.new(
@@ -1008,7 +1018,7 @@ def _configure_material_multi(  # noqa: PLR0915
         node_emission = node_tree.nodes.new(type="ShaderNodeTexImage")
         node_emission.image = textures["emission"].image
         node_emission.label = "Emission Atlas"
-        node_emission.location = x_offset, y_offset - y_spacing * 4
+        node_emission.location = x_offset, y_offset - y_spacing * 6
 
         node_tree.links.new(
             node_emission.outputs["Color"], node_bsdf.inputs["Emission Color"]

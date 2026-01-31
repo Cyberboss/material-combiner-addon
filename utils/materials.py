@@ -111,6 +111,7 @@ DIFFUSE_ACCESSORS = {
 
 # Graphics texture input names by texture type for modern shaders
 GFX_INPUT_NAMES = {
+    "alpha": "Alpha",
     "metallic": "Metallic",
     "roughness": "Roughness",
     "specular": "Specular Tint",
